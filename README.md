@@ -1,3 +1,9 @@
+# Tsubasa Fork
+
+This fork of Beats will keep newline characters and empty lines in file based inputs.
+
+---
+
 [![Go Report Card](https://goreportcard.com/badge/github.com/elastic/beats)](https://goreportcard.com/report/github.com/elastic/beats)
 [![Reviewed by Hound](https://img.shields.io/badge/Reviewed_by-Hound-8E64B0.svg)](https://houndci.com)
 

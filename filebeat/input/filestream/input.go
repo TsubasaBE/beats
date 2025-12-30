@@ -487,7 +487,8 @@ func (inp *filestream) open(
 		return nil, truncated, err
 	}
 
-	r = readfile.NewStripNewline(r, inp.readerConfig.LineTerminator)
+	// Modified: Comment out NewStripNewline to preserve newlines in messages
+	// r = readfile.NewStripNewline(r, inp.readerConfig.LineTerminator)
 
 	r = readfile.NewFilemeta(r, fs.newPath, fs.desc.Info, inp.includeFileOwnerName, inp.includeFileOwnerGroupName, fs.desc.Fingerprint, offset)
 
@@ -726,7 +727,16 @@ func (inp *filestream) readFromSource(
 		if isGZIP {
 			metrics.MessagesGZIPRead.Inc()
 		}
-		if message.IsEmpty() || inp.isDroppedLine(log, string(message.Content)) {
+		// Original code - commented out to preserve empty lines
+		// if message.IsEmpty() || inp.isDroppedLine(log, string(message.Content)) {
+		// 	continue
+		// }
+
+		// Modified: Separate checks to preserve empty lines but still filter by patterns
+		if message.IsEmpty() {
+			continue
+		}
+		if inp.isDroppedLine(log, string(message.Content)) {
 			continue
 		}
 

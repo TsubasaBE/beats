@@ -425,10 +425,23 @@ func (h *Harvester) onMessage(
 	}
 
 	text := string(message.Content)
-	if message.IsEmpty() || !h.shouldExportLine(text) {
-		// No data or event is filtered out -> send empty event with state update
-		// only. The call can fail on filebeat shutdown.
-		// The event will be filtered out, but forwarded to the registry as is.
+	// Original code - commented out to preserve empty lines
+	// if message.IsEmpty() || !h.shouldExportLine(text) {
+	// 	// No data or event is filtered out -> send empty event with state update
+	// 	// only. The call can fail on filebeat shutdown.
+	// 	// The event will be filtered out, but forwarded to the registry as is.
+	// 	err := forwarder.Send(beat.Event{Private: state}, h.logger)
+	// 	return err == nil
+	// }
+
+	// Modified: Separate checks to preserve empty lines but still filter by patterns
+	if message.IsEmpty() {
+		// Empty message (no bytes read) -> send empty event with state update only
+		err := forwarder.Send(beat.Event{Private: state}, h.logger)
+		return err == nil
+	}
+	if !h.shouldExportLine(text) {
+		// Event is filtered out by patterns -> send empty event with state update only
 		err := forwarder.Send(beat.Event{Private: state}, h.logger)
 		return err == nil
 	}
@@ -694,7 +707,8 @@ func (h *Harvester) newLogFileReader() (reader.Reader, error) {
 		r = readjson.NewJSONReader(r, h.config.JSON, h.logger)
 	}
 
-	r = readfile.NewStripNewline(r, h.config.LineTerminator)
+	// Modified: Comment out NewStripNewline to preserve newlines in messages
+	// r = readfile.NewStripNewline(r, h.config.LineTerminator)
 
 	if h.config.Multiline != nil {
 		r, err = multiline.New(r, "\n", h.config.MaxBytes, h.config.Multiline, h.logger)
